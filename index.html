@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coureur</title>
+<style>
+body{font-family:sans-serif;margin:16px;max-width:480px}
+input,button{font-size:18px;padding:8px;margin:4px 0}
+button{width:100%}
+.row{display:flex;gap:8px;align-items:center}
+#info{font-size:22px;margin-top:12px}
+</style></head><body>
+<h2>Course à pied</h2>
+<label>Distance (km)</label>
+<input id="dist" type="number" value="10" min="1">
+<div class="row">
+<button onclick="manuel()">Manuel</button>
+<button onclick="auto()">Automatique (IA)</button>
+</div>
+<div id="tranches"></div>
+<button id="go" onclick="demarrer()" style="display:none">Démarrer</button>
+<div id="info"></div>
+<script>
+let allures=[]; // minutes par km, une valeur par kilomètre
+function dire(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u);}
+function afficher(){
+ const d=document.getElementById('tranches');d.innerHTML='';
+ allures.forEach((a,i)=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML='<span>Km '+(i+1)+'</span><input type="number" step="0.05" value="'+a+'" onchange="allures['+i+']=parseFloat(this.value)"><span>min/km</span>';
+  d.appendChild(r);
+ });
+ document.getElementById('go').style.display='block';
+}
+function manuel(){
+ const n=parseInt(document.getElementById('dist').value);
+ allures=Array(n).fill(6.5);afficher();
+}
+function auto(){
+ // Plan simple : début tranquille, milieu plus vite, fin la plus rapide.
+ const n=parseInt(document.getElementById('dist').value);
+ allures=[];
+ for(let i=0;i<n;i++){
+  if(i<n*0.3)allures.push(6.5);
+  else if(i<n*0.5)allures.push(6.0);
+  else allures.push(5.5);
+ }
+ afficher();
+}
+let pos=null,dist=0,kmCourant=0,debut=0,dernierAlerte=0,suivi=null;
+function metres(a,b){
+ const R=6371000,t=Math.PI/180;
+ const dLat=(b.latitude-a.latitude)*t,dLon=(b.longitude-a.longitude)*t;
+ const x=Math.sin(dLat/2)**2+Math.cos(a.latitude*t)*Math.cos(b.latitude*t)*Math.sin(dLon/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x));
+}
+function fmt(a){const m=Math.floor(a),s=Math.round((a-m)*60);return m+' minutes '+s;}
+function demarrer(){
+ dist=0;kmCourant=0;pos=null;debut=Date.now();dernierAlerte=0;
+ dire('C\'est parti. Premier kilomètre, allure '+fmt(allures[0])+' par kilomètre.');
+ suivi=navigator.geolocation.watchPosition(p=>{
+  const c=p.coords;
+  if(pos)dist+=metres(pos,c);
+  pos=c;
+  const km=Math.floor(dist/1000);
+  const info=document.getElementById('info');
+  info.textContent=(dist/1000).toFixed(2)+' km, cible '+(allures[Math.min(km,allures.length-1)]||'')+' min/km';
+  if(km>kmCourant&&km<allures.length){
+   kmCourant=km;
+   dire('Kilomètre '+(km+1)+'. Allure cible '+fmt(allures[km])+' par kilomètre.');
+  }
+  if(km>=allures.length){
+   navigator.geolocation.clearWatch(suivi);
+   dire('Bravo, course terminée.');return;
+  }
+  // Vitesse en min/km donnée par le GPS (m/s)
+  if(c.speed&&c.speed>0.5&&Date.now()-dernierAlerte>30000){
+   const reelle=(1000/c.speed)/60;
+   const cible=allures[km];
+   if(reelle<cible-0.3){dire('Trop rapide, ralentis.');dernierAlerte=Date.now();}
+   else if(reelle>cible+0.3){dire('Trop lent, accélère.');dernierAlerte=Date.now();}
+  }
+ },e=>{document.getElementById('info').textContent='Erreur GPS : '+e.message;},{enableHighAccuracy:true});
+}
+</script></body></html>
