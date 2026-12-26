@@ -35,88 +35,100 @@ button.stop{background:#ff5d73}
 .sp{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 </style></head><body><div class='w'>
 <h1>COUR<span>EUR</span></h1>
+<div class='seg' style='margin-bottom:12px'><button id='lF' class='on' onclick='setLang(0)'>Français</button><button id='lE' onclick='setLang(1)'>English</button></div>
 <div id='setup'>
 <div class='c'>
-<label>Distance (km)</label><input id='dist' inputmode='numeric' placeholder='10'>
-<label>Je veux fixer</label>
-<div class='seg'><button id='mT' class='on' onclick="mode('t')">Le temps</button><button id='mP' onclick="mode('p')">L'allure moyenne</button></div>
+<label data-f='Distance (km)' data-e='Distance (km)'>Distance (km)</label><input id='dist' inputmode='numeric' placeholder='10'>
+<label data-f='Je veux fixer' data-e='I want to set'>Je veux fixer</label>
+<div class='seg'><button id='mT' class='on' onclick='mode(0)' data-f='Le temps' data-e='Time'>Le temps</button><button id='mP' onclick='mode(1)' data-f='L&#39;allure moyenne' data-e='Average pace'>L'allure moyenne</button></div>
 <label id='lc'>Temps visé (heures.minutes)</label><input id='cible' inputmode='decimal' placeholder='1.30'>
-<label>Style du plan</label>
-<div class='seg'><button id='sN' class='on' onclick="strat('n')">Finir plus vite</button><button id='sR' onclick="strat('r')">Régulier</button></div>
-<div class='g'><button class='b' onclick='manuel()'>Manuel</button><button class='b go' onclick='auto()'>Plan auto</button></div>
-<button class='b' onclick='testVoix()'>Tester la voix</button>
+<label data-f='Style du plan' data-e='Plan style'>Style du plan</label>
+<div class='seg'><button id='sN' class='on' onclick='strat(0)' data-f='Finir plus vite' data-e='Faster finish'>Finir plus vite</button><button id='sR' onclick='strat(1)' data-f='Régulier' data-e='Even pace'>Régulier</button></div>
+<div class='g'><button class='b' onclick='manuel()' data-f='Manuel' data-e='Manual'>Manuel</button><button class='b go' onclick='auto()' data-f='Plan auto' data-e='Auto plan'>Plan auto</button></div>
+<button class='b' onclick='testVoix()' data-f='Tester la voix' data-e='Test the voice'>Tester la voix</button>
 </div>
-<div class='c h' id='plan'><div id='tr'></div><div class='s' id='tot'></div><button class='b go' onclick='demarrer()'>Démarrer la course</button></div>
+<div class='c h' id='plan'><div id='tr'></div><div class='s' id='tot'></div><button class='b go' onclick='demarrer()' data-f='Démarrer la course' data-e='Start the run'>Démarrer la course</button></div>
 </div>
 <div id='run' class='h'>
-<div class='ring'><svg viewBox='0 0 200 200'><circle cx='100' cy='100' r='90' fill='none' stroke='#1c2330' stroke-width='12'/><circle id='rg' cx='100' cy='100' r='90' fill='none' stroke='#c6ff3d' stroke-width='12' stroke-linecap='round' stroke-dasharray='565.5' stroke-dashoffset='565.5'/></svg><div class='mid'><div class='big' id='km'>0.00</div><div class='s'>kilomètres</div></div></div>
-<span class='pill' id='pill'>En attente du GPS...</span>
-<div class='c st'><div><b id='tn'>0:00</b><small>temps</small></div><div><b id='pn'>--</b><small>allure</small></div><div><b id='pc'>--</b><small>cible</small></div></div>
-<div class='s' id='gps'>GPS : recherche...</div><div class='s' id='coach'></div>
-<button class='b stop' onclick='arreter()'>Arrêter</button>
+<div class='ring'><svg viewBox='0 0 200 200'><circle cx='100' cy='100' r='90' fill='none' stroke='#1c2330' stroke-width='12'/><circle id='rg' cx='100' cy='100' r='90' fill='none' stroke='#c6ff3d' stroke-width='12' stroke-linecap='round' stroke-dasharray='565.5' stroke-dashoffset='565.5'/></svg><div class='mid'><div class='big' id='km'>0.00</div><div class='s' data-f='kilomètres' data-e='kilometers'>kilomètres</div></div></div>
+<span class='pill' id='pill'>...</span>
+<div class='c st'><div><b id='tn'>0:00</b><small data-f='temps' data-e='time'>temps</small></div><div><b id='pn'>--</b><small data-f='allure' data-e='pace'>allure</small></div><div><b id='pc'>--</b><small data-f='cible' data-e='target'>cible</small></div></div>
+<div class='s' id='gps'></div><div class='s' id='coach'></div>
+<button class='b stop' onclick='arreter()' data-f='Arrêter' data-e='Stop'>Arrêter</button>
 </div>
 <div id='res' class='h'>
-<div class='c'><div id='map'></div><div class='s'>Violet = lent, vert = rapide</div></div>
-<div class='c st'><div><b id='rd'></b><small>km</small></div><div><b id='rt'></b><small>temps</small></div><div><b id='ra'></b><small>allure moy.</small></div></div>
-<div class='c'><label>Chaque kilomètre</label><div id='sp'></div></div>
-<button class='b go' onclick='location.reload()'>Nouvelle course</button>
+<div class='c'><div id='map'></div><div class='s' data-f='Violet = lent, vert = rapide' data-e='Purple = slow, green = fast'>Violet = lent, vert = rapide</div></div>
+<div class='c st'><div><b id='rd'></b><small>km</small></div><div><b id='rt'></b><small data-f='temps' data-e='time'>temps</small></div><div><b id='ra'></b><small data-f='allure moy.' data-e='avg pace'>allure moy.</small></div></div>
+<div class='c'><label data-f='Chaque kilomètre' data-e='Each kilometer'>Chaque kilomètre</label><div id='sp'></div></div>
+<button class='b go' onclick='location.reload()' data-f='Nouvelle course' data-e='New run'>Nouvelle course</button>
 </div></div>
 <script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
 <script>
 const $=id=>document.getElementById(id);
-let al=[],md='t',st='n',pts=[],dist=0,kmC=0,wid=null,lock=null,t0=0,tk=null,spl=[],lastS=0,half=false,lastK=false,lastA=0,pos=null,ac=null,fr=null;
-function voix(){const v=speechSynthesis.getVoices();fr=v.find(x=>x.lang&&x.lang.toLowerCase().startsWith('fr'))||null;}
+let lang='fr';try{lang=localStorage.getItem('lang')||'fr';}catch(e){}
+const T=(f,e)=>lang=='en'?e:f;
+let al=[],md=0,st=0,pts=[],dist=0,kmC=0,wid=null,lock=null,t0=0,tk=null,spl=[],lastS=0,half=false,lastK=false,lastA=0,pos=null,ac=null,vx=null;
+function voix(){try{const v=speechSynthesis.getVoices(),p=lang=='en'?'en':'fr';vx=v.find(x=>x.lang&&x.lang.toLowerCase().startsWith(p))||null;}catch(e){}}
 if('speechSynthesis' in window){voix();speechSynthesis.onvoiceschanged=voix;}
-function dire(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(fr)u.voice=fr;speechSynthesis.speak(u);}catch(e){}}
+function dire(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang=='en'?'en-US':'fr-FR';if(vx)u.voice=vx;speechSynthesis.speak(u);}catch(e){}}
 function bip(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15);}catch(e){}}
-function testVoix(){bip();dire(`Test de la voix. Si tu m'entends, tout est bon.`);}
+function testVoix(){bip();dire(T(`Test de la voix. Si tu m'entends, tout est bon.`,`Voice test. If you can hear me, all is good.`));}
 function mmss(m){const s=Math.round(m*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function hms(m){const s=Math.round(m*60),h=Math.floor(s/3600);return (h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0');}
-function vocal(m){const s=Math.round(m*60);return Math.floor(s/60)+' minutes '+(s%60)+' secondes';}
+function vocal(m){const s=Math.round(m*60),a=Math.floor(s/60),b=s%60;return T(`${a} minutes ${b} secondes`,`${a} minutes ${b} seconds`);}
 function nums(v){return v.toLowerCase().split(' ').join('').split('h').join(':').split('min').join('').split(',').join(':').split('.').join(':').split(':').filter(x=>x!=='').map(Number);}
-function lire(v){const p=nums(v);if(!p.length||p.some(isNaN)||(p[1]||0)>59){alert('Format minutes.secondes, secondes de 0 à 59');return NaN;}return p[0]+(p[1]||0)/60;}
+function lire(v){const p=nums(v);if(!p.length||p.some(isNaN)||(p[1]||0)>59){alert(T('Format minutes.secondes, secondes de 0 à 59','Format minutes.seconds, seconds from 0 to 59'));return NaN;}return p[0]+(p[1]||0)/60;}
 function duree(v){const p=nums(v);if(!p.length||p.some(isNaN)||(p[1]||0)>59)return NaN;return p.length==1?p[0]:p[0]*60+p[1];}
-function mode(m){md=m;$('mT').className=m=='t'?'on':'';$('mP').className=m=='p'?'on':'';$('lc').textContent=m=='t'?'Temps visé (heures.minutes)':'Allure moyenne (minutes.secondes par km)';$('cible').placeholder=m=='t'?'1.30':'6.10';$('cible').value='';}
-function strat(s){st=s;$('sN').className=s=='n'?'on':'';$('sR').className=s=='r'?'on':'';}
-function total(){$('tot').textContent='Temps total prévu : '+hms(al.reduce((x,y)=>x+(parseFloat(y)||0),0));}
+function setLang(i){lang=i?'en':'fr';try{localStorage.setItem('lang',lang);}catch(e){}voix();appl();}
+function appl(){document.documentElement.lang=lang;$('lF').className=lang=='fr'?'on':'';$('lE').className=lang=='en'?'on':'';
+document.querySelectorAll('[data-f]').forEach(e=>{e.textContent=lang=='en'?e.dataset.e:e.dataset.f;});
+$('lc').textContent=md?T('Allure moyenne (min.sec par km)','Average pace (min.sec per km)'):T('Temps visé (heures.minutes)','Target time (hours.minutes)');
+$('pill').textContent=T('En attente du GPS...','Waiting for GPS...');$('gps').textContent=T('GPS : recherche...','GPS: searching...');
+if(al.length)total();}
+function mode(m){md=m;$('mT').className=m?'':'on';$('mP').className=m?'on':'';$('cible').placeholder=m?'6.10':'1.30';$('cible').value='';appl();}
+function strat(s){st=s;$('sN').className=s?'':'on';$('sR').className=s?'on':'';}
+function total(){$('tot').textContent=T('Temps total prévu : ','Planned total time: ')+hms(al.reduce((x,y)=>x+(parseFloat(y)||0),0));}
 function afficher(){$('tr').innerHTML=al.map((a,i)=>`<div class='r'><span>Km ${i+1}</span><input inputmode='decimal' value='${a===''?'':mmss(a)}' placeholder='6.30' onchange='al[${i}]=lire(this.value);total()'><span>min/km</span></div>`).join('');total();$('plan').classList.remove('h');}
-function manuel(){const n=parseInt($('dist').value)||0;if(!n){alert('Entre la distance.');return;}al=Array(n).fill('');afficher();}
-function auto(){const n=parseInt($('dist').value)||0,v=$('cible').value;let T=md=='t'?duree(v):lire(v)*n;if(!n||!(T>0)){alert('Entre la distance et ta cible.');return;}
-const w=[];for(let i=0;i<n;i++)w.push(st=='r'?1:i<n*.3?1.04:i<n*.6?1:.96);const s=w.reduce((x,y)=>x+y,0);al=w.map(x=>Math.round(T/s*x*100)/100);afficher();}
+function manuel(){const n=parseInt($('dist').value)||0;if(!n){alert(T('Entre la distance.','Enter the distance.'));return;}al=Array(n).fill('');afficher();}
+function auto(){const n=parseInt($('dist').value)||0,v=$('cible').value;const TT=md?lire(v)*n:duree(v);if(!n||!(TT>0)){alert(T('Entre la distance et ta cible.','Enter the distance and your target.'));return;}
+const w=[];for(let i=0;i<n;i++)w.push(st?1:i<n*.3?1.04:i<n*.6?1:.96);const s=w.reduce((x,y)=>x+y,0);al=w.map(x=>Math.round(TT/s*x*100)/100);afficher();}
 function met(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
 function prevu(k){let s=0;for(let i=0;i<k;i++)s+=al[i];return s;}
 function ec(){return (Date.now()-t0)/60000;}
 function demarrer(){
-if(al.some(a=>!(a>0))){alert('Remplis chaque kilomètre.');return;}
-bip();dire(`C'est parti. Premier kilomètre, allure ${vocal(al[0])} par kilomètre.`);
+if(al.some(a=>!(a>0))){alert(T('Remplis chaque kilomètre.','Fill in every kilometer.'));return;}
+bip();dire(T(`C'est parti. Premier kilomètre, allure ${vocal(al[0])} par kilomètre.`,`Let's go. First kilometer, pace ${vocal(al[0])} per kilometer.`));
 dist=0;kmC=0;pos=null;pts=[];spl=[];lastS=0;half=false;lastK=false;lastA=0;t0=Date.now();
 $('setup').classList.add('h');$('run').classList.remove('h');$('pc').textContent=mmss(al[0]);
 if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{lock=w;}).catch(()=>{});
 tk=setInterval(()=>{$('tn').textContent=hms(ec());},1000);
-wid=navigator.geolocation.watchPosition(onPos,e=>{$('gps').textContent='Erreur GPS : '+e.message+'. Autorise la localisation pour Safari.';},{enableHighAccuracy:true,maximumAge:0,timeout:30000});}
+wid=navigator.geolocation.watchPosition(onPos,e=>{$('gps').textContent=T('Erreur GPS : ','GPS error: ')+e.message;},{enableHighAccuracy:true,maximumAge:0,timeout:30000});}
 function onPos(p){const c=p.coords;$('gps').textContent='GPS ±'+Math.round(c.accuracy)+' m';if(c.accuracy>50)return;
 const cur=[c.latitude,c.longitude,Date.now()];if(pos){const d=met(pos,cur);if(d<3)return;dist+=d;}pos=cur;pts.push(cur);
 const k=Math.floor(dist/1000);if(k>=al.length){arreter(true);return;}
 $('km').textContent=(dist/1000).toFixed(2);$('rg').style.strokeDashoffset=565.5*(1-Math.min(1,dist/(al.length*1000)));$('pc').textContent=mmss(al[k]);
 if(c.speed>.5)$('pn').textContent=mmss(1000/c.speed/60);
 const ecart=Math.round((prevu(k)+(dist/1000-k)*al[k]-ec())*60),pl=$('pill');
-if(Math.abs(ecart)<5){pl.textContent='Pile dans le plan';pl.className='pill ok';}else if(ecart>0){pl.textContent='+'+ecart+' s d\'avance';pl.className='pill ok';}else{pl.textContent=(-ecart)+' s de retard';pl.className='pill ko';}
-if(k>kmC){kmC=k;const t=ec();spl.push(t-lastS);lastS=t;let m=`Kilomètre ${k} fait en ${vocal(spl[spl.length-1])}. `;m+=Math.abs(ecart)<5?'Tu es pile dans le plan. ':ecart>0?`Tu as ${ecart} secondes d'avance. `:`Tu as ${-ecart} secondes de retard. `;m+=`Prochain kilomètre, allure ${vocal(al[k])}.`;$('coach').textContent=m;dire(m);}
-if(!half&&dist>=al.length*500){half=true;dire('Tu es à la moitié. Garde le rythme.');}
-if(!lastK&&al.length-dist/1000<=1){lastK=true;dire(`Dernier kilomètre. Donne tout ce qu'il te reste.`);}
-if(c.speed>.5&&Date.now()-lastA>30000){const r=1000/c.speed/60;if(r<al[k]-.3){dire('Trop rapide, ralentis.');lastA=Date.now();}else if(r>al[k]+.3){dire('Trop lent, accélère.');lastA=Date.now();}}}
+if(Math.abs(ecart)<5){pl.textContent=T('Pile dans le plan','Right on plan');pl.className='pill ok';}else if(ecart>0){pl.textContent=T(`+${ecart} s d'avance`,`${ecart} s ahead`);pl.className='pill ok';}else{pl.textContent=T(`${-ecart} s de retard`,`${-ecart} s behind`);pl.className='pill ko';}
+if(k>kmC){kmC=k;const t=ec();spl.push(t-lastS);lastS=t;let m=T(`Kilomètre ${k} fait en ${vocal(spl[spl.length-1])}. `,`Kilometer ${k} done in ${vocal(spl[spl.length-1])}. `);
+m+=Math.abs(ecart)<5?T('Tu es pile dans le plan. ','You are right on plan. '):ecart>0?T(`Tu as ${ecart} secondes d'avance. `,`You are ${ecart} seconds ahead. `):T(`Tu as ${-ecart} secondes de retard. `,`You are ${-ecart} seconds behind. `);
+m+=T(`Prochain kilomètre, allure ${vocal(al[k])}.`,`Next kilometer, pace ${vocal(al[k])}.`);$('coach').textContent=m;dire(m);}
+if(!half&&dist>=al.length*500){half=true;dire(T('Tu es à la moitié. Garde le rythme.','You are halfway. Keep the rhythm.'));}
+if(!lastK&&al.length-dist/1000<=1){lastK=true;dire(T(`Dernier kilomètre. Donne tout ce qu'il te reste.`,`Last kilometer. Give everything you have left.`));}
+if(c.speed>.5&&Date.now()-lastA>30000){const r=1000/c.speed/60;if(r<al[k]-.3){dire(T('Trop rapide, ralentis.','Too fast, slow down.'));lastA=Date.now();}else if(r>al[k]+.3){dire(T('Trop lent, accélère.','Too slow, speed up.'));lastA=Date.now();}}}
 function arreter(f){if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null;}clearInterval(tk);if(lock){lock.release();lock=null;}
-const t=ec(),km=dist/1000;dire(f===true?'Bravo, course terminée !':'Course arrêtée.');
+const t=ec(),km=dist/1000;dire(f===true?T('Bravo, course terminée !','Well done, run finished!'):T('Course arrêtée.','Run stopped.'));
 $('run').classList.add('h');$('res').classList.remove('h');$('rd').textContent=km.toFixed(2);$('rt').textContent=hms(t);$('ra').textContent=km>.05?mmss(t/km):'--';
-const mx=Math.max(...spl,1);$('sp').innerHTML=spl.map((s,i)=>{const d=Math.round((s-al[i])*60);return `<div class='sp'><span style='width:48px;color:#8a94a6'>Km ${i+1}</span><b style='width:52px'>${mmss(s)}</b><div style='flex:1;height:8px;margin-top:6px;border-radius:4px;background:#1c2330'><i style='display:block;height:100%;width:${100*s/mx}%;background:#c6ff3d;border-radius:4px'></i></div><b style='color:${d<=0?'#c6ff3d':'#ff5d73'}'>${d>0?'+':''}${d} s</b></div>`;}).join('')||`<div class='s'>Pas encore de kilomètre complet.</div>`;
+const mx=Math.max(...spl,1);$('sp').innerHTML=spl.map((s,i)=>{const d=Math.round((s-al[i])*60);return `<div class='sp'><span style='width:48px;color:#8a94a6'>Km ${i+1}</span><b style='width:52px'>${mmss(s)}</b><div style='flex:1;height:8px;margin-top:6px;border-radius:4px;background:#1c2330'><i style='display:block;height:100%;width:${100*s/mx}%;background:#c6ff3d;border-radius:4px'></i></div><b style='color:${d<=0?'#c6ff3d':'#ff5d73'}'>${d>0?'+':''}${d} s</b></div>`;}).join('')||`<div class='s'>${T('Pas encore de kilomètre complet.','No full kilometer yet.')}</div>`;
 carte();}
-function carte(){const el=$('map');if(typeof L==='undefined'||pts.length<2){el.innerHTML=`<div class='s' style='padding:30px'>Carte indisponible (pas assez de points GPS ou pas de connexion).</div>`;return;}
-const map=L.map('map');L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+function carte(){const el=$('map'),LF=window.L;if(!LF||pts.length<2){el.innerHTML=`<div class='s' style='padding:30px'>${T('Carte indisponible (pas assez de points GPS ou pas de connexion).','Map unavailable (not enough GPS points or no connection).')}</div>`;return;}
+const map=LF.map('map');LF.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
 const sp=[];for(let i=1;i<pts.length;i++){const dt=(pts[i][2]-pts[i-1][2])/1000;sp.push(dt>0?met(pts[i-1],pts[i])/dt:0);}
 const mn=Math.min(...sp),mx=Math.max(...sp);
-for(let i=1;i<pts.length;i++){const t=mx>mn?(sp[i-1]-mn)/(mx-mn):.5;L.polyline([[pts[i-1][0],pts[i-1][1]],[pts[i][0],pts[i][1]]],{color:`hsl(${270-190*t},95%,60%)`,weight:6,opacity:.95}).addTo(map);}
-L.circleMarker([pts[0][0],pts[0][1]],{radius:8,color:'#fff',fillColor:'#fff',fillOpacity:1}).addTo(map);
-const e=pts[pts.length-1];L.circleMarker([e[0],e[1]],{radius:9,color:'#c6ff3d',fillColor:'#c6ff3d',fillOpacity:1}).addTo(map);
-const b=L.latLngBounds(pts.map(p=>[p[0],p[1]]));setTimeout(()=>{map.invalidateSize();map.fitBounds(b,{padding:[30,30]});},250);}
+for(let i=1;i<pts.length;i++){const t=mx>mn?(sp[i-1]-mn)/(mx-mn):.5;LF.polyline([[pts[i-1][0],pts[i-1][1]],[pts[i][0],pts[i][1]]],{color:`hsl(${270-190*t},95%,60%)`,weight:6,opacity:.95}).addTo(map);}
+LF.circleMarker([pts[0][0],pts[0][1]],{radius:8,color:'#fff',fillColor:'#fff',fillOpacity:1}).addTo(map);
+const e=pts[pts.length-1];LF.circleMarker([e[0],e[1]],{radius:9,color:'#c6ff3d',fillColor:'#c6ff3d',fillOpacity:1}).addTo(map);
+const b=LF.latLngBounds(pts.map(p=>[p[0],p[1]]));setTimeout(()=>{map.invalidateSize();map.fitBounds(b,{padding:[30,30]});},250);}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wid!==null&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{lock=w;}).catch(()=>{});});
+appl();
 </script></body></html>
