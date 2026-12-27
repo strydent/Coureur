@@ -35,7 +35,7 @@ button.stop{background:#ff5d73}
 .sp{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 </style></head><body><div class='w'>
 <h1>COUR<span>EUR</span></h1>
-<div class='seg' style='margin-bottom:12px'><button id='lF' class='on' onclick='setLang(0)'>Français</button><button id='lE' onclick='setLang(1)'>English</button></div>
+<div style='display:flex;gap:8px;margin-bottom:12px'><div class='seg' style='flex:1'><button id='lF' class='on' onclick='setLang(0)'>Français</button><button id='lE' onclick='setLang(1)'>English</button></div><button onclick='okLang()' style='border:0;border-radius:14px;padding:0 18px;font-weight:800;background:#c6ff3d;color:#07090d'>OK</button></div>
 <div id='setup'>
 <div class='c'>
 <label data-f='Distance (km)' data-e='Distance (km)'>Distance (km)</label><input id='dist' inputmode='numeric' placeholder='10'>
@@ -68,7 +68,7 @@ const $=id=>document.getElementById(id);
 let lang='fr';try{lang=localStorage.getItem('lang')||'fr';}catch(e){}
 const T=(f,e)=>lang=='en'?e:f;
 let al=[],md=0,st=0,pts=[],dist=0,kmC=0,wid=null,lock=null,t0=0,tk=null,spl=[],lastS=0,half=false,lastK=false,lastA=0,pos=null,ac=null,vx=null;
-function voix(){try{const v=speechSynthesis.getVoices(),p=lang=='en'?'en':'fr';vx=v.find(x=>x.lang&&x.lang.toLowerCase().startsWith(p))||null;}catch(e){}}
+function voix(){try{const v=speechSynthesis.getVoices(),p=lang=='en'?'en':'fr';const l=v.filter(x=>x.lang&&x.lang.toLowerCase().startsWith(p));vx=l.find(x=>/premium|enhanced|amélior/i.test(x.name+x.voiceURI))||l[0]||null;}catch(e){}}
 if('speechSynthesis' in window){voix();speechSynthesis.onvoiceschanged=voix;}
 function dire(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang=='en'?'en-US':'fr-FR';if(vx)u.voice=vx;speechSynthesis.speak(u);}catch(e){}}
 function bip(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15);}catch(e){}}
@@ -79,7 +79,9 @@ function vocal(m){const s=Math.round(m*60),a=Math.floor(s/60),b=s%60;return T(`$
 function nums(v){return v.toLowerCase().split(' ').join('').split('h').join(':').split('min').join('').split(',').join(':').split('.').join(':').split(':').filter(x=>x!=='').map(Number);}
 function lire(v){const p=nums(v);if(!p.length||p.some(isNaN)||(p[1]||0)>59){alert(T('Format minutes.secondes, secondes de 0 à 59','Format minutes.seconds, seconds from 0 to 59'));return NaN;}return p[0]+(p[1]||0)/60;}
 function duree(v){const p=nums(v);if(!p.length||p.some(isNaN)||(p[1]||0)>59)return NaN;return p.length==1?p[0]:p[0]*60+p[1];}
-function setLang(i){lang=i?'en':'fr';try{localStorage.setItem('lang',lang);}catch(e){}voix();appl();}
+let choix=null;
+function setLang(i){choix=i?'en':'fr';$('lF').className=i?'':'on';$('lE').className=i?'on':'';}
+function okLang(){lang=choix||lang;choix=null;try{localStorage.setItem('lang',lang);}catch(e){}voix();appl();bip();dire(T('Langue confirmée : français.','Language confirmed: English.'));}
 function appl(){document.documentElement.lang=lang;$('lF').className=lang=='fr'?'on':'';$('lE').className=lang=='en'?'on':'';
 document.querySelectorAll('[data-f]').forEach(e=>{e.textContent=lang=='en'?e.dataset.e:e.dataset.f;});
 $('lc').textContent=md?T('Allure moyenne (min.sec par km)','Average pace (min.sec per km)'):T('Temps visé (heures.minutes)','Target time (hours.minutes)');
