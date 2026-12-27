@@ -47,6 +47,7 @@ button.stop{background:#ff5d73}
 <div class='g'><button class='b' onclick='manuel()' data-f='Manuel' data-e='Manual'>Manuel</button><button class='b go' onclick='auto()' data-f='Plan auto' data-e='Auto plan'>Plan auto</button></div>
 </div>
 <div class='c h' id='plan'><div id='tr'></div><div class='s' id='tot'></div><button class='b go' onclick='demarrer()' data-f='Démarrer la course' data-e='Start the run'>Démarrer la course</button></div>
+<div class='c'><label data-f='Mes courses' data-e='My runs'>Mes courses</label><div id='hist'></div></div>
 </div>
 <div id='run' class='h'>
 <div class='ring'><svg viewBox='0 0 200 200'><circle cx='100' cy='100' r='90' fill='none' stroke='#1c2330' stroke-width='12'/><circle id='rg' cx='100' cy='100' r='90' fill='none' stroke='#c6ff3d' stroke-width='12' stroke-linecap='round' stroke-dasharray='565.5' stroke-dashoffset='565.5'/></svg><div class='mid'><div class='big' id='km'>0.00</div><div class='s' data-f='kilomètres' data-e='kilometers'>kilomètres</div></div></div>
@@ -82,7 +83,7 @@ function appl(){document.documentElement.lang=lang;$('lF').className=lang=='fr'?
 document.querySelectorAll('[data-f]').forEach(e=>{e.textContent=lang=='en'?e.dataset.e:e.dataset.f;});
 $('lc').textContent=md?T('Allure moyenne (min.sec par km)','Average pace (min.sec per km)'):T('Temps visé (heures.minutes)','Target time (hours.minutes)');
 $('pill').textContent=T('En attente du GPS...','Waiting for GPS...');$('gps').textContent=T('GPS : recherche...','GPS: searching...');
-if(al.length)total();}
+if(al.length)total();histo();}
 function mode(m){md=m;$('mT').className=m?'':'on';$('mP').className=m?'on':'';$('cible').placeholder=m?'6.10':'1.30';$('cible').value='';appl();}
 function strat(s){st=s;$('sN').className=s?'':'on';$('sR').className=s?'on':'';}
 function total(){$('tot').textContent=T('Temps total prévu : ','Planned total time: ')+hms(al.reduce((x,y)=>x+(parseFloat(y)||0),0));}
@@ -118,7 +119,10 @@ function arreter(f){if(wid!==null){navigator.geolocation.clearWatch(wid);wid=nul
 const t=ec(),km=dist/1000;dire(f===true?T('Bravo, course terminée !','Well done, run finished!'):T('Course arrêtée.','Run stopped.'));
 $('run').classList.add('h');$('res').classList.remove('h');$('rd').textContent=km.toFixed(2);$('rt').textContent=hms(t);$('ra').textContent=km>.05?mmss(t/km):'--';
 const mx=Math.max(...spl,1);$('sp').innerHTML=spl.map((s,i)=>{const d=Math.round((s-al[i])*60);return `<div class='sp'><span style='width:48px;color:#8a94a6'>Km ${i+1}</span><b style='width:52px'>${mmss(s)}</b><div style='flex:1;height:8px;margin-top:6px;border-radius:4px;background:#1c2330'><i style='display:block;height:100%;width:${100*s/mx}%;background:#c6ff3d;border-radius:4px'></i></div><b style='color:${d<=0?'#c6ff3d':'#ff5d73'}'>${d>0?'+':''}${d} s</b></div>`;}).join('')||`<div class='s'>${T('Pas encore de kilomètre complet.','No full kilometer yet.')}</div>`;
-carte();}
+sauver(km,t);carte();}
+function lireCourses(){try{return JSON.parse(localStorage.getItem('courses')||'[]');}catch(e){return [];}}
+function sauver(km,t){if(km<0.1)return;const h=lireCourses();h.unshift({d:Date.now(),km:km,t:t,s:spl});try{localStorage.setItem('courses',JSON.stringify(h));}catch(e){}}
+function histo(){const h=lireCourses(),tot=h.reduce((x,c)=>x+c.km,0);$('hist').innerHTML=h.length?`<div class='s'>${h.length} ${T('course(s)','run(s)')}, ${tot.toFixed(1)} km</div>`+h.map(c=>`<div class='sp'><span style='color:#8a94a6'>${new Date(c.d).toLocaleDateString(lang=='en'?'en-GB':'fr-FR')}</span><b style='flex:1'>${c.km.toFixed(2)} km</b><b>${hms(c.t)}</b><span style='color:#c6ff3d'>${mmss(c.t/c.km)}/km</span></div>`).join(''):`<div class='s'>${T('Aucune course enregistrée.','No saved runs yet.')}</div>`;}
 function carte(){const el=$('map'),LF=window.L;if(!LF||pts.length<2){el.innerHTML=`<div class='s' style='padding:30px'>${T('Carte indisponible (pas assez de points GPS ou pas de connexion).','Map unavailable (not enough GPS points or no connection).')}</div>`;return;}
 const map=LF.map('map');LF.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
 const sp=[];for(let i=1;i<pts.length;i++){const dt=(pts[i][2]-pts[i-1][2])/1000;sp.push(dt>0?met(pts[i-1],pts[i])/dt:0);}
