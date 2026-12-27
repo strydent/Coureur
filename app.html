@@ -124,11 +124,11 @@ function lireCourses(){try{return JSON.parse(localStorage.getItem('courses')||'[
 function sauver(km,t){if(km<0.1)return;const h=lireCourses();h.unshift({d:Date.now(),km:km,t:t,s:spl});try{localStorage.setItem('courses',JSON.stringify(h));}catch(e){}}
 function histo(){const h=lireCourses(),tot=h.reduce((x,c)=>x+c.km,0);$('hist').innerHTML=h.length?`<div class='s'>${h.length} ${T('course(s)','run(s)')}, ${tot.toFixed(1)} km</div>`+h.map(c=>`<div class='sp'><span style='color:#8a94a6'>${new Date(c.d).toLocaleDateString(lang=='en'?'en-GB':'fr-FR')}</span><b style='flex:1'>${c.km.toFixed(2)} km</b><b>${hms(c.t)}</b><span style='color:#c6ff3d'>${mmss(c.t/c.km)}/km</span></div>`).join(''):`<div class='s'>${T('Aucune course enregistrée.','No saved runs yet.')}</div>`;}
 function carte(){const el=$('map'),LF=window.L;if(!LF||pts.length<2){el.innerHTML=`<div class='s' style='padding:30px'>${T('Carte indisponible (pas assez de points GPS ou pas de connexion).','Map unavailable (not enough GPS points or no connection).')}</div>`;return;}
-const map=LF.map('map');LF.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+const map=LF.map('map');LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
 const sp=[];for(let i=1;i<pts.length;i++){const dt=(pts[i][2]-pts[i-1][2])/1000;sp.push(dt>0?met(pts[i-1],pts[i])/dt:0);}
 const mn=Math.min(...sp),mx=Math.max(...sp);
 for(let i=1;i<pts.length;i++){const t=mx>mn?(sp[i-1]-mn)/(mx-mn):.5;LF.polyline([[pts[i-1][0],pts[i-1][1]],[pts[i][0],pts[i][1]]],{color:`hsl(${270-190*t},95%,60%)`,weight:6,opacity:.95}).addTo(map);}
-LF.circleMarker([pts[0][0],pts[0][1]],{radius:8,color:'#fff',fillColor:'#fff',fillOpacity:1}).addTo(map);
+LF.circleMarker([pts[0][0],pts[0][1]],{radius:8,color:'#000',fillColor:'#fff',fillOpacity:1}).addTo(map);
 const e=pts[pts.length-1];LF.circleMarker([e[0],e[1]],{radius:9,color:'#c6ff3d',fillColor:'#c6ff3d',fillOpacity:1}).addTo(map);
 const b=LF.latLngBounds(pts.map(p=>[p[0],p[1]]));setTimeout(()=>{map.invalidateSize();map.fitBounds(b,{padding:[30,30]});},250);}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wid!==null&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{lock=w;}).catch(()=>{});});
