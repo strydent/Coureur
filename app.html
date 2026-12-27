@@ -45,7 +45,6 @@ button.stop{background:#ff5d73}
 <label data-f='Style du plan' data-e='Plan style'>Style du plan</label>
 <div class='seg'><button id='sN' class='on' onclick='strat(0)' data-f='Finir plus vite' data-e='Faster finish'>Finir plus vite</button><button id='sR' onclick='strat(1)' data-f='Régulier' data-e='Even pace'>Régulier</button></div>
 <div class='g'><button class='b' onclick='manuel()' data-f='Manuel' data-e='Manual'>Manuel</button><button class='b go' onclick='auto()' data-f='Plan auto' data-e='Auto plan'>Plan auto</button></div>
-<button class='b' onclick='testVoix()' data-f='Tester la voix' data-e='Test the voice'>Tester la voix</button>
 </div>
 <div class='c h' id='plan'><div id='tr'></div><div class='s' id='tot'></div><button class='b go' onclick='demarrer()' data-f='Démarrer la course' data-e='Start the run'>Démarrer la course</button></div>
 </div>
@@ -72,7 +71,6 @@ function voix(){try{const v=speechSynthesis.getVoices(),p=lang=='en'?'en':'fr';c
 if('speechSynthesis' in window){voix();speechSynthesis.onvoiceschanged=voix;}
 function dire(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang=='en'?'en-US':'fr-FR';if(vx)u.voice=vx;speechSynthesis.speak(u);}catch(e){}}
 function bip(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15);}catch(e){}}
-function testVoix(){bip();dire(T(`Test de la voix. Si tu m'entends, tout est bon.`,`Voice test. If you can hear me, all is good.`));}
 function mmss(m){const s=Math.round(m*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function hms(m){const s=Math.round(m*60),h=Math.floor(s/3600);return (h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0');}
 function vocal(m){const s=Math.round(m*60),a=Math.floor(s/60),b=s%60;return T(`${a} minutes ${b} secondes`,`${a} minutes ${b} seconds`);}
